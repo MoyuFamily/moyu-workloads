@@ -3,7 +3,6 @@ services:
     image: ghcr.io/basketikun/chatgpt2api@sha256:d6298b22eedff811b0791ec024d899490eb9a96bf24a26ed8c285c681a7b920a
     platform: linux/arm64
     entrypoint: ["/bin/sh", "/moyu/artifact/bootstrap.sh"]
-    command: ["/moyu/artifact/chatgpt2api"]
     ports:
       - "127.0.0.1:8320:80"
     mem_limit: 512m
