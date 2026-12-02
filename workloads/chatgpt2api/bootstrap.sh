@@ -7,16 +7,13 @@ ARTIFACT_ROOT="${MOYU_ARTIFACT_ROOT:?MOYU_ARTIFACT_ROOT is required}"
 
 umask 077
 mkdir -p "${ROOT}/data"
-if [ ! -f "${ROOT}/config.json" ]; then
-    cp "${ARTIFACT_ROOT}/config.initial.json" "${ROOT}/config.json.tmp"
-    mv "${ROOT}/config.json.tmp" "${ROOT}/config.json"
-fi
+"${ARTIFACT_ROOT}/chatgpt2api" --moyu-migrate
 
 # Upstream resolves these paths relative to /app. The manager supplies stable
 # mounts independent of the Artifact release, so settings and accounts survive
 # container recreation and Artifact upgrades.
-rm -f /app/config.json
-ln -s "${ROOT}/config.json" /app/config.json
+rm -f /app/config.yaml
+ln -s "${ROOT}/config.yaml" /app/config.yaml
 if [ -d /app/data ] && [ ! -L /app/data ]; then
     rmdir /app/data
 fi
