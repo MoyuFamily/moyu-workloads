@@ -1,0 +1,26 @@
+services:
+  airelay:
+    image: ghcr.io/moyufamily/ai-relay@sha256:e5309a0c48b916bd8f9eb0015d2c7a6265dd02fb87c4eae16047a60dccef8a3c
+    platform: linux/amd64
+    user: "${PUID:-999}:${PGID:-986}"
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 512m
+    pids_limit: 256
+    stop_grace_period: 20s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health?liveness=1').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

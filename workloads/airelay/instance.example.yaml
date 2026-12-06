@@ -1,0 +1,27 @@
+# Instance configuration only. Add the verified published Artifact pointer
+# through the unified pipeline before placing this workload in Fleet.
+updateIdlePolicy: window
+migrationStatePaths: ["data"]
+memoryMiB: 512
+startupGraceSeconds: 10
+healthTimeoutSeconds: 120
+listenPorts: [3000]
+env:
+  PUID: "999"
+  PGID: "986"
+  RELAY_DATA_DIR: /moyu/workload/data
+  DEPLOY_URL: https://airelay.moyuday.com
+  ENABLE_SELF_HOSTED_CRON: "true"
+  TZ: Asia/Shanghai
+registryAuth:
+  ghcr.io:
+    usernameAlias: ghcr-reader
+    passwordAlias: ghcr-read-token
+expose:
+  - name: airelay
+    protocol: http
+    localPort: 3000
+    publicHost: airelay.moyuday.com
+    transport: cloudflare-tunnel
+    access: public
+    healthPath: /api/admin/bootstrap
