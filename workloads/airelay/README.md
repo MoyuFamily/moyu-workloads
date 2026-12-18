@@ -3,8 +3,8 @@
 Runtime-only Compose source for the unified MOYUWORK1 v2 Artifact pipeline.
 The public image is available at `ghcr.io/moyufamily/ai-relay`.
 
-kb37 is `x86_64` (`linux/amd64`). Version `v3.4.1` (commit `acbb880`) uses the
-multi-arch image index `ghcr.io/moyufamily/ai-relay@sha256:6f225f6a065b3416140c50790ced7f9d0ede88213bb193350d3434e4a2441b59`.
+kb37 is `x86_64` (`linux/amd64`). Version `v3.5.0` (commit `b3b3ee6`) uses the
+multi-arch image index `ghcr.io/moyufamily/ai-relay@sha256:db55a1facfa1ad99e01b0d6d7f36997a0ab571857d5c35d771b27d85e278644e`.
 
 The Build Contract includes only `compose.yaml` and `health.py`. `README.md`
 and `instance.example.yaml` are integration documentation, not runtime payload.
