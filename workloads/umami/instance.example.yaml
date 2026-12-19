@@ -1,0 +1,18 @@
+updateIdlePolicy: window
+memoryMiB: 1472
+startupGraceSeconds: 15
+healthTimeoutSeconds: 240
+listenPorts:
+- 3101
+envRefs:
+  UMAMI_DB_PASSWORD: umami-db-password
+  APP_SECRET: umami-app-secret
+  TWO_FACTOR_ENCRYPTION_KEY: umami-two-factor-key
+expose:
+- name: umami
+  protocol: http
+  localPort: 3101
+  publicHost: stats.moyuday.com
+  healthPath: /api/heartbeat
+  transport: cloudflare-tunnel
+  access: public

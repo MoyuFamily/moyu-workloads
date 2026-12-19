@@ -1,0 +1,71 @@
+services:
+  db:
+    image: postgres@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    restart: unless-stopped
+    entrypoint: ["sh", "/moyu/artifact/database.sh"]
+    command: ["postgres"]
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [database]
+    mem_limit: 512m
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "umami", "-d", "umami"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  umami:
+    image: ghcr.io/umami-software/umami@sha256:3a7d6bc4a873db874c0674fd38cddb2507d416dc7beccacd19e2d196d02222a0
+    init: true
+    restart: unless-stopped
+    command:
+      - sh
+      - -ec
+      - |
+        : "$${APP_SECRET:?}" "$${TWO_FACTOR_ENCRYPTION_KEY:?}" "$${UMAMI_DB_PASSWORD:?}"
+        export DATABASE_URL="postgresql://umami:$$UMAMI_DB_PASSWORD@db:5432/umami"
+        unset UMAMI_DB_PASSWORD
+        exec sh scripts/start-docker.sh
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DISABLE_TELEMETRY: "1"
+      CLIENT_IP_HEADER: X-Real-IP
+    networks: [database, frontend]
+    mem_limit: 896m
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/heartbeat"]
+      start_period: 60s
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  web:
+    image: nginx@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: unless-stopped
+    entrypoint: ["env", "-i", "PATH=/usr/sbin:/usr/bin:/bin", "nginx", "-c", "/moyu/artifact/nginx.conf", "-g", "daemon off;"]
+    depends_on:
+      umami:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3101:8080"
+    networks: [frontend]
+    mem_limit: 64m
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/api/heartbeat"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  database:
+    internal: true
+  frontend: {}
+
+volumes:
+  pgdata: {}
