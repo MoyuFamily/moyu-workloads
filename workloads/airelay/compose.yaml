@@ -1,6 +1,6 @@
 services:
   airelay:
-    image: ghcr.io/moyufamily/ai-relay@sha256:db55a1facfa1ad99e01b0d6d7f36997a0ab571857d5c35d771b27d85e278644e
+    image: ghcr.io/moyufamily/ai-relay@sha256:d4c3d5e7a61eb91562a508dc9fbe6833540faf5b8415e4c521e5942c2c588823
     platform: linux/amd64
     user: "${PUID:-999}:${PGID:-986}"
     init: true
